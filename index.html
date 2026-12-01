@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gimik Perasmian</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #08152b;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  overflow: hidden;
+}
+
+h1 {
+  margin: 25px 10px 8px;
+  font-size: clamp(24px, 3vw, 42px);
+}
+
+p { color: #cbd5e1; }
+
+#puzzle {
+  width: min(75vw, 850px);
+  aspect-ratio: 16 / 9;
+  margin: 25px auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.piece {
+  background-color: #18365c;
+  background-image: url("gambar-perasmian.jpg");
+  background-size: 300% 300%;
+  border: 2px solid #e7b85c;
+  border-radius: 12px;
+  cursor: pointer;
+  position: relative;
+  transition: transform .4s, opacity .4s;
+  overflow: hidden;
+}
+
+.piece::after {
+  content: "?";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(30px, 5vw, 65px);
+  font-weight: bold;
+  color: #ffcf70;
+  background: linear-gradient(135deg, #17385f, #09182f);
+}
+
+.piece.open::after {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.piece.open {
+  cursor: default;
+  border-color: #ffcf70;
+}
+
+button {
+  padding: 14px 28px;
+  margin: 5px;
+  border: 0;
+  border-radius: 30px;
+  background: #e7b85c;
+  color: #14213b;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+#success {
+  display: none;
+  font-size: clamp(25px, 4vw, 55px);
+  color: #ffcf70;
+  font-weight: bold;
+  animation: pop .8s ease;
+}
+
+@keyframes pop {
+  from { transform: scale(.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<h1>GIMIK PERASMIAN</h1>
+<p>Klik setiap kepingan untuk melengkapkan puzzle</p>
+
+<div id="puzzle"></div>
+
+<div id="success">
+  RASMI DILANCARKAN!
+</div>
+
+<button onclick="startPuzzle()">MULA / RESET</button>
+
+<script>
+const puzzle = document.getElementById("puzzle");
+const success = document.getElementById("success");
+
+function startPuzzle() {
+  puzzle.innerHTML = "";
+  success.style.display = "none";
+
+  let order = [0,1,2,3,4,5,6,7,8];
+
+  // Susun kepingan secara rawak
+  order.sort(() => Math.random() - 0.5);
+
+  order.forEach((position) => {
+    const piece = document.createElement("div");
+    piece.className = "piece";
+
+    const row = Math.floor(position / 3);
+    const col = position % 3;
+
+    piece.style.backgroundPosition =
+      (col * 50) + "% " + (row * 50) + "%";
+
+    piece.addEventListener("click", () => {
+      if (piece.classList.contains("open")) return;
+
+      piece.classList.add("open");
+
+      const opened = puzzle.querySelectorAll(".piece.open").length;
+
+      if (opened === 9) {
+        setTimeout(() => {
+          success.style.display = "block";
+        }, 500);
+      }
+    });
+
+    puzzle.appendChild(piece);
+  });
+}
+
+startPuzzle();
+</script>
+
+</body>
+</html>
